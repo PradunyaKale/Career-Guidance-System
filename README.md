@@ -143,7 +143,6 @@ http://127.0.0.1:7860
 ## 👤 Author
 
 **Pradunya Kale**
-Incoming MTech CSE, IIT Delhi
 
 ---
 
