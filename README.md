@@ -7,10 +7,12 @@ An AI-powered Career Guidance System that helps students and working professiona
 ## ✨ Features
 
 ### 🎓 For Students — Career Path Prediction
+
 - Takes academic performance (Math, Physics, Chemistry, Biology, English, History, Geography), self-study hours, absence days, part-time job status, and extracurricular involvement as input.
 - Uses a trained **classification model** (`model.pkl`) with feature scaling (`scaler.pkl`) to predict the **top 5 most suitable career paths** out of 17 possible classes (Software Engineer, Doctor, Scientist, Designer, Business Owner, etc.), along with prediction probabilities.
 
 ### 💼 For Professionals — Resume Parsing & Skill Gap Analysis
+
 - Upload a **PDF resume** or manually enter your skills.
 - Extracts text from the resume using `pdfplumber` and identifies known technical skills using NLTK tokenization against a curated skills database built from IT job postings.
 - Select a target **job role**, and the system:
@@ -21,6 +23,7 @@ An AI-powered Career Guidance System that helps students and working professiona
     - Both result sets are merged and deduplicated for the final recommendation list.
 
 ### 💬 AI Career Guidance Chatbot (RAG)
+
 - A conversational assistant built with **LangChain + Chroma + Ollama (Llama 3.2)**.
 - Retrieves relevant context from a merged vector database (`merged_db`) built from:
   - 700+ specialization-to-skills mappings.
@@ -29,23 +32,52 @@ An AI-powered Career Guidance System that helps students and working professiona
 - Answers questions like *"What skills do I need for a Cloud Engineer role?"* or *"What jobs can I get with Python and SQL?"* with friendly, motivating, context-grounded responses while maintaining conversation history.
 
 ### 🖥️ Unified Gradio Interface
+
 A single web app lets the user choose between **Student**, **Professional**, or **Career Chat Assistant** modes, dynamically showing the relevant form.
+
+---
+
+## 📸 Screenshots
+
+### Student Mode — Career Path Prediction
+
+Enter academic scores and lifestyle details to get your top predicted career paths with probabilities.
+
+| Input Form | Prediction Output |
+| --- | --- |
+| ![Student input form](screenshots/student_form.png) | ![Top 5 career paths output](screenshots/student_results.png) |
+
+### Professional Mode — Resume Skill Gap Analysis
+
+Upload a resume (or enter skills manually), pick a target role, and get missing skills plus course recommendations.
+
+![Skill gap analysis and course recommendations](screenshots/professional_skillgap.png)
+
+### Career Chat Assistant — RAG Chatbot
+
+A conversational assistant that answers career and skill-related questions with context-grounded, motivating responses.
+
+![Chatbot welcome message](screenshots/chatbot_intro.png)
+
+![Chatbot answering a skills question](screenshots/chatbot_query.png)
+
+![Chatbot detailed skill breakdown response](screenshots/chatbot_response.png)
 
 ---
 
 ## 🏗️ Tech Stack
 
-| Layer | Technology |
-|---|---|
-| UI | Gradio |
-| ML Models | scikit-learn (classification, SVD), pickle |
-| NLP | NLTK (tokenization, stopwords) |
-| Resume Parsing | pdfplumber |
-| Vector Store | ChromaDB |
-| Embeddings | HuggingFace `sentence-transformers/all-MiniLM-L6-v2` |
-| LLM | Ollama (Llama 3.2) via LangChain / OpenAI-compatible client |
-| Data Handling | pandas, numpy |
-| RAG Framework | LangChain (`langchain-chroma`, `langchain-huggingface`, `langchain-ollama`) |
+| Layer          | Technology                                                                  |
+| -------------- | --------------------------------------------------------------------------- |
+| UI             | Gradio                                                                      |
+| ML Models      | scikit-learn (classification, SVD), pickle                                  |
+| NLP            | NLTK (tokenization, stopwords)                                              |
+| Resume Parsing | pdfplumber                                                                  |
+| Vector Store   | ChromaDB                                                                    |
+| Embeddings     | HuggingFace `sentence-transformers/all-MiniLM-L6-v2`                        |
+| LLM            | Ollama (Llama 3.2) via LangChain / OpenAI-compatible client                 |
+| Data Handling  | pandas, numpy                                                               |
+| RAG Framework  | LangChain (`langchain-chroma`, `langchain-huggingface`, `langchain-ollama`) |
 
 ---
 
@@ -61,6 +93,7 @@ Career-Guidance-System/
 │   ├── coursera_course_dataset_v3.csv        # Coursera course catalog with ratings/reviews
 │   └── student-scores.csv                    # Training data for the career predictor
 ├── merged_db/                                 # Persisted Chroma vector store
+├── screenshots/                                # App screenshots used in this README
 ├── Main.ipynb                                 # Main app: integrates all modules + Gradio UI
 ├── Career_Chatbot.ipynb                       # RAG chatbot development/testing notebook
 ├── ResumeParsingAPI.ipynb                     # Resume text & skill extraction logic
@@ -78,35 +111,42 @@ Career-Guidance-System/
 ## ⚙️ Setup & Installation
 
 ### Prerequisites
+
 - Python 3.9+
 - [Ollama](https://ollama.com/) installed locally, with the `llama3.2` model pulled:
-  ```bash
-  ollama pull llama3.2
-  ollama serve
-  ```
+
+```
+ollama pull llama3.2
+ollama serve
+```
 
 ### 1. Clone the repository
-```bash
+
+```
 git clone https://github.com/PradunyaKale/Career-Guidance-System.git
 cd Career-Guidance-System
 ```
 
 ### 2. Create a virtual environment (recommended)
-```bash
+
+```
 python -m venv venv
 source venv/bin/activate      # On Windows: venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
-```bash
+
+```
 pip install gradio pdfplumber nltk pandas numpy scikit-learn openai \
             langchain-chroma langchain-huggingface langchain-core langchain-ollama
 ```
 > 💡 Consider creating a `requirements.txt` (see suggestions below) so this becomes a one-line install.
 
 ### 4. Download NLTK resources
+
 This is handled automatically inside `Main.ipynb`, but can also be run manually:
-```python
+
+```
 import nltk
 nltk.download("punkt")
 nltk.download("punkt_tab")
@@ -114,7 +154,9 @@ nltk.download("stopwords")
 ```
 
 ### 5. Run the app
+
 Open and run all cells in `Main.ipynb` (Jupyter Notebook/Lab or VS Code). The Gradio app will launch in your browser, typically at:
+
 ```
 http://127.0.0.1:7860
 ```
@@ -132,6 +174,7 @@ http://127.0.0.1:7860
 ---
 
 ## 🔮 Future Improvements
+
 - Add a `requirements.txt` / `environment.yml` for reproducible installs.
 - Containerize with Docker for easier deployment.
 - Replace local Ollama dependency with a configurable LLM backend (OpenAI/Groq/local).
@@ -143,7 +186,6 @@ http://127.0.0.1:7860
 ## 👤 Author
 
 **Pradunya Kale**
-Incoming MTech CSE, IIT Delhi
 
 ---
 
