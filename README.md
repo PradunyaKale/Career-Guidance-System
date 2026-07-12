@@ -83,7 +83,6 @@ A conversational assistant that answers career and skill-related questions with 
 
 ## 📁 Repository Structure
 
-```
 Career-Guidance-System/
 ├── data/
 │   ├── IT_Job_Roles_Skills.csv              # Job titles, descriptions, required skills, certifications
@@ -93,18 +92,17 @@ Career-Guidance-System/
 │   ├── coursera_course_dataset_v3.csv        # Coursera course catalog with ratings/reviews
 │   └── student-scores.csv                    # Training data for the career predictor
 ├── merged_db/                                 # Persisted Chroma vector store
-├── screenshots/                                # App screenshots used in this README
-├── Main.ipynb                                 # Main app: integrates all modules + Gradio UI
-├── Career_Chatbot.ipynb                       # RAG chatbot development/testing notebook
-├── ResumeParsingAPI.ipynb                     # Resume text & skill extraction logic
-├── SkillGap.ipynb                             # Skill gap analysis logic
-├── studies_recommendation.ipynb               # Course recommendation engine (content + collaborative)
-├── model.pkl                                  # Trained career prediction classifier
+├── Main.ipynb                                 # Main app: integrates all modules + Gradio UI + RAG chatbot
+├── ResumeParsingAPI.ipynb                     # Resume text & skill extraction logic (training/dev notebook)
+├── SkillGap.ipynb                             # Skill gap analysis logic (training/dev notebook)
+├── studies_recommendation.ipynb               # Career predictor training (model selection + Random Forest) and course recommendation engine (content + collaborative filtering)
+├── model.pkl                                  # Trained career prediction classifier (Random Forest)
 ├── scaler.pkl                                 # Feature scaler for the career predictor
 ├── similarity_matrix.pkl                      # Precomputed cosine similarity matrix (content-based filtering)
 ├── svd.pkl                                    # Trained SVD model (collaborative filtering)
 └── .gitignore
-```
+
+> **Note:** `ResumeParsingAPI.ipynb`, `SkillGap.ipynb`, and `studies_recommendation.ipynb` contain the standalone development/training logic for their respective modules — the final, integrated versions of this logic run inside `Main.ipynb`, which is the notebook to execute for the actual app.
 
 ---
 
