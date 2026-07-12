@@ -83,6 +83,7 @@ A conversational assistant that answers career and skill-related questions with 
 
 ## 📁 Repository Structure
 
+```
 Career-Guidance-System/
 ├── data/
 │   ├── IT_Job_Roles_Skills.csv              # Job titles, descriptions, required skills, certifications
@@ -101,6 +102,7 @@ Career-Guidance-System/
 ├── similarity_matrix.pkl                      # Precomputed cosine similarity matrix (content-based filtering)
 ├── svd.pkl                                    # Trained SVD model (collaborative filtering)
 └── .gitignore
+```
 
 > **Note:** `ResumeParsingAPI.ipynb`, `SkillGap.ipynb`, and `studies_recommendation.ipynb` contain the standalone development/training logic for their respective modules — the final, integrated versions of this logic run inside `Main.ipynb`, which is the notebook to execute for the actual app.
 
