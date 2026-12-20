@@ -47,17 +47,17 @@ Enter academic scores and lifestyle details to get your top predicted career pat
 
 Upload a resume (or enter skills manually), pick a target role, and get missing skills plus course recommendations.
 
-![Skill gap analysis and course recommendations](screenshots/professional_skillgap.png)
+![Resume upload, identified and missing skills for Admin Big Data, and five recommended courses](screenshots/professional_skill%20gap.png)
 
 ### Career Chat Assistant — RAG Chatbot
 
-A conversational assistant that answers career and skill-related questions with context-grounded, motivating responses.
+The example below shows the assistant answering a question about the skills needed to become a Python developer and suggesting where to start.
 
 ![Chatbot welcome message](screenshots/chatbot_intro.png)
 
-![Chatbot answering a skills question](screenshots/chatbot_query.png)
+![Python developer question and the first part of the skills breakdown](screenshots/Output%201.png)
 
-![Chatbot detailed skill breakdown response](screenshots/chatbot_response.png)
+![Continuation of the Python developer skills breakdown and suggested next steps](screenshots/Output%202.png)
 
 ---
 
