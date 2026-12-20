@@ -1,6 +1,6 @@
 # 🧠 Career Guidance System
 
-An AI-powered Career Guidance System that helps students and working professionals make informed career decisions. It combines a **student career predictor**, a **resume-based skill gap analyzer**, a **hybrid course recommender**, and a **RAG-powered career guidance chatbot** — all wrapped in an interactive Gradio interface.
+An AI-powered Career Guidance System that helps students and working professionals make informed career decisions. It combines a **student career predictor**, a **resume-based skill gap analyzer**, a **skill-based course recommender**, and a **RAG-powered career guidance chatbot** — all wrapped in an interactive Gradio interface.
 
 ---
 
@@ -9,26 +9,22 @@ An AI-powered Career Guidance System that helps students and working professiona
 ### 🎓 For Students — Career Path Prediction
 
 - Takes academic performance (Math, Physics, Chemistry, Biology, English, History, Geography), self-study hours, absence days, part-time job status, and extracurricular involvement as input.
-- Uses a trained **classification model** (`model.pkl`) with feature scaling (`scaler.pkl`) to predict the **top 5 most suitable career paths** out of 17 possible classes (Software Engineer, Doctor, Scientist, Designer, Business Owner, etc.), along with prediction probabilities.
+- Uses a trained **classification model** (the fitted preprocessing and random forest in `model.pkl`) to predict the **top 5 most suitable career paths** out of 17 possible classes (Software Engineer, Doctor, Scientist, Designer, Business Owner, etc.), along with prediction probabilities.
 
 ### 💼 For Professionals — Resume Parsing & Skill Gap Analysis
 
-- Upload a **PDF resume** or manually enter your skills.
-- Extracts text from the resume using `pdfplumber` and identifies known technical skills using NLTK tokenization against a curated skills database built from IT job postings.
-- Select a target **job role**, and the system:
-  - Highlights **missing skills** you need to acquire for that role.
-  - Recommends the **top 5 relevant courses** using a **hybrid recommendation engine**:
-    - **Content-based filtering** — cosine similarity between job roles and courses (`similarity_matrix.pkl`).
-    - **Collaborative filtering** — an SVD-based model (`svd.pkl`) trained on course ratings.
-    - Both result sets are merged and deduplicated for the final recommendation list.
+- Upload a **PDF or DOCX resume**, enter skills manually, or combine both.
+- Matches complete terms from the career skill catalog against resume text. Skill comparisons normalize casing, whitespace, and common aliases.
+- Select a target job role to see missing skills and up to five courses ranked by coverage of those skills. Ratings break ties.
 
 ### 💬 AI Career Guidance Chatbot (RAG)
 
 - A conversational assistant built with **LangChain + Chroma + Ollama (Llama 3.2)**.
 - Retrieves relevant context from a merged vector database (`merged_db`) built from:
-  - 700+ specialization-to-skills mappings.
-  - Detailed IT job role descriptions and required skills.
+  - 220 specialization rows in the source catalog.
+  - 493 IT job-role rows with descriptions and required skills.
 - Uses **HuggingFace sentence-transformer embeddings** (`all-MiniLM-L6-v2`) for semantic search.
+- Prioritizes exact job title records and uses conversation history to resolve follow-up searches.
 - Answers questions like *"What skills do I need for a Cloud Engineer role?"* or *"What jobs can I get with Python and SQL?"* with friendly, motivating, context-grounded responses while maintaining conversation history.
 
 ### 🖥️ Unified Gradio Interface
@@ -70,14 +66,13 @@ A conversational assistant that answers career and skill-related questions with 
 | Layer          | Technology                                                                  |
 | -------------- | --------------------------------------------------------------------------- |
 | UI             | Gradio                                                                      |
-| ML Models      | scikit-learn (classification, SVD), pickle                                  |
-| NLP            | NLTK (tokenization, stopwords)                                              |
-| Resume Parsing | pdfplumber                                                                  |
-| Vector Store   | ChromaDB                                                                    |
-| Embeddings     | HuggingFace `sentence-transformers/all-MiniLM-L6-v2`                        |
-| LLM            | Ollama (Llama 3.2) via LangChain / OpenAI-compatible client                 |
-| Data Handling  | pandas, numpy                                                               |
-| RAG Framework  | LangChain (`langchain-chroma`, `langchain-huggingface`, `langchain-ollama`) |
+| ML Models      | scikit-learn random forest and fitted preprocessing pipeline |
+| Resume Parsing | pdfplumber, python-docx |
+| Vector Store   | ChromaDB |
+| Embeddings     | Hugging Face `sentence-transformers/all-MiniLM-L6-v2` |
+| LLM            | Ollama (Llama 3.2) |
+| Data Handling  | pandas, NumPy |
+| RAG Framework  | LangChain Core, Chroma, Hugging Face, and Ollama integrations |
 
 ---
 
@@ -93,73 +88,43 @@ Career-Guidance-System/
 │   ├── coursera_course_dataset_v3.csv        # Coursera course catalog with ratings/reviews
 │   └── student-scores.csv                    # Training data for the career predictor
 ├── merged_db/                                 # Persisted Chroma vector store
-├── Main.ipynb                                 # Main app: integrates all modules + Gradio UI + RAG chatbot
-├── ResumeParsingAPI.ipynb                     # Resume text & skill extraction logic (training/dev notebook)
-├── SkillGap.ipynb                             # Skill gap analysis logic (training/dev notebook)
-├── studies_recommendation.ipynb               # Career predictor training (model selection + Random Forest) and course recommendation engine (content + collaborative filtering)
-├── model.pkl                                  # Trained career prediction classifier (Random Forest)
-├── scaler.pkl                                 # Feature scaler for the career predictor
-├── similarity_matrix.pkl                      # Precomputed cosine similarity matrix (content-based filtering)
-├── svd.pkl                                    # Trained SVD model (collaborative filtering)
+├── screenshots/                                # App screenshots used in this README
+├── Main.ipynb                   # Main Gradio app with all three modes, including RAG chat
+├── ResumeParsingAPI.ipynb       # Standalone resume skill extraction
+├── SkillGap.ipynb                # Standalone skill gap and course recommendations
+├── studies_recommendation.ipynb # Student model training and evaluation
+├── career_rag.py                # Retrieval, follow-up rewriting, and answer generation
+├── career_courses.py            # Shared resume, skill matching, and ranking logic
+├── student_model.py             # Shared model training, persistence, and inference
+├── rebuild_career_index.py      # Build a fresh Chroma index from the source CSVs
+├── model.pkl                    # Fitted preprocessing and student classifier
+├── requirements.txt             # Pinned direct dependencies
 └── .gitignore
 ```
 
-> **Note:** `ResumeParsingAPI.ipynb`, `SkillGap.ipynb`, and `studies_recommendation.ipynb` contain the standalone development/training logic for their respective modules — the final, integrated versions of this logic run inside `Main.ipynb`, which is the notebook to execute for the actual app.
+> Run `Main.ipynb` for the integrated app. Use the standalone notebooks to try resume extraction and skill-gap recommendations or to train and evaluate the student model.
 
 ---
 
 ## ⚙️ Setup & Installation
 
-### Prerequisites
+Use Python **3.12**. From the repository root, create a virtual environment and install the dependencies.
 
-- Python 3.9+
-- [Ollama](https://ollama.com/) installed locally, with the `llama3.2` model pulled:
-
-```
-ollama pull llama3.2
-ollama serve
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 1. Clone the repository
+On macOS or Linux, use `python3.12 -m venv .venv` and `.venv/bin/python -m pip install -r requirements.txt`.
 
-```
-git clone https://github.com/PradunyaKale/Career-Guidance-System.git
-cd Career-Guidance-System
-```
+Install [Ollama](https://ollama.com/), run `ollama pull llama3.2`, and start the Ollama service. Run `ollama serve` if the service is not already running.
 
-### 2. Create a virtual environment (recommended)
+Open `Main.ipynb` in VS Code or Jupyter, select the `.venv` Python kernel, and run all cells from the repository root. The first run may download the Hugging Face embedding model.
 
-```
-python -m venv venv
-source venv/bin/activate      # On Windows: venv\Scripts\activate
-```
+### Rebuild artifacts
 
-### 3. Install dependencies
-
-```
-pip install gradio pdfplumber nltk pandas numpy scikit-learn openai \
-            langchain-chroma langchain-huggingface langchain-core langchain-ollama
-```
-> 💡 Consider creating a `requirements.txt` (see suggestions below) so this becomes a one-line install.
-
-### 4. Download NLTK resources
-
-This is handled automatically inside `Main.ipynb`, but can also be run manually:
-
-```
-import nltk
-nltk.download("punkt")
-nltk.download("punkt_tab")
-nltk.download("stopwords")
-```
-
-### 5. Run the app
-
-Open and run all cells in `Main.ipynb` (Jupyter Notebook/Lab or VS Code). The Gradio app will launch in your browser, typically at:
-
-```
-http://127.0.0.1:7860
-```
+- Run `python student_model.py` in the project environment to evaluate against a stratified holdout and regenerate `model.pkl`. On the 400-row holdout, the current model scored 47.0% accuracy, 29.9% macro F1, and 86.5% top-five accuracy. The target is the recorded career aspiration in the training data.
+- Run `python rebuild_career_index.py merged_db_rebuilt` to build a fresh index in a new directory. To use it, set `CAREER_INDEX_DIR=merged_db_rebuilt` in the environment before starting the notebook. Use a new directory when rebuilding again.
 
 ---
 
@@ -168,14 +133,13 @@ http://127.0.0.1:7860
 1. Launch `Main.ipynb` and run all cells.
 2. Choose your mode: **Student**, **Professional**, or **Career Chat Assistant**.
 3. **Student**: Fill in academic scores and lifestyle details → click **Get Career Recommendations**.
-4. **Professional**: Upload a resume (PDF) or type your skills, pick a target job role → click **Analyze & Recommend** to see missing skills and recommended courses.
+4. **Professional**: Upload a PDF or DOCX resume or type your skills, pick a target job role → click **Analyze & Recommend** to see missing skills and recommended courses.
 5. **Career Chat Assistant**: Ask free-form questions about skills, roles, or career paths.
 
 ---
 
 ## 🔮 Future Improvements
 
-- Add a `requirements.txt` / `environment.yml` for reproducible installs.
 - Containerize with Docker for easier deployment.
 - Replace local Ollama dependency with a configurable LLM backend (OpenAI/Groq/local).
 - Add unit tests for the recommendation and skill-extraction functions.
